@@ -16,9 +16,19 @@ def create_tables():
     import database.models  # noqa — registers all models
     Base.metadata.create_all(bind=engine)
 
+import os
+
+_EXTRA = os.getenv("ALLOWED_ORIGINS", "")
+_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:3000",
+] + [o.strip() for o in _EXTRA.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"],
+    allow_origins=_ORIGINS,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
