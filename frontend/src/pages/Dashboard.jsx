@@ -8,6 +8,7 @@ export default function Dashboard() {
   const [messages, setMessages] = useState([]);
   const [documentType, setDocumentType] = useState('auto');
   const [activeConversationId, setActiveConversationId] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const startNewChat = () => {
     const id = Date.now().toString();
@@ -54,18 +55,23 @@ export default function Dashboard() {
       document_type: m.mode || '',
     }));
     setMessages(restored);
+    setSidebarOpen(false);
   };
 
   useEffect(() => { startNewChat(); }, []);
 
   return (
-    <div className="app-layout">
+    <div className="app-layout" data-sidebar-open={sidebarOpen}>
+      {sidebarOpen && (
+        <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
+      )}
       <Sidebar
         chats={chats}
         currentChatId={currentChatId}
-        onNewChat={startNewChat}
-        onSelectChat={(id) => { setCurrentChatId(id); setMessages([]); setActiveConversationId(null); }}
+        onNewChat={() => { startNewChat(); setSidebarOpen(false); }}
+        onSelectChat={(id) => { setCurrentChatId(id); setMessages([]); setActiveConversationId(null); setSidebarOpen(false); }}
         onSelectConversation={handleSelectConversation}
+        onClose={() => setSidebarOpen(false)}
       />
       <ChatWindow
         messages={messages}
@@ -75,6 +81,7 @@ export default function Dashboard() {
         sessionId={currentChatId}
         conversationId={activeConversationId}
         onConversationSaved={handleConversationSaved}
+        onMenuOpen={() => setSidebarOpen(true)}
       />
     </div>
   );

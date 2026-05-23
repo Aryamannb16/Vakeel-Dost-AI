@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Calculator, BookOpen, ClipboardList, FileDown } from 'lucide-react';
+import { Send, Calculator, BookOpen, ClipboardList, FileDown, Menu } from 'lucide-react';
 import Message from './Message';
 import { legalAPI, conversationAPI } from '../api/client';
 import { toast } from './Toast';
@@ -114,7 +114,7 @@ async function callLegalBrain(docType, query, sessionId) {
   return data;
 }
 
-export default function ChatWindow({ messages, addMessage, documentType, setDocumentType, sessionId, conversationId, onConversationSaved }) {
+export default function ChatWindow({ messages, addMessage, documentType, setDocumentType, sessionId, conversationId, onConversationSaved, onMenuOpen }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeConvoId, setActiveConvoId] = useState(conversationId || null);
@@ -243,6 +243,10 @@ export default function ChatWindow({ messages, addMessage, documentType, setDocu
       {showIntake && <IntakeForm onClose={() => setShowIntake(false)} onSubmit={handleIntakeSubmit} />}
 
       <div className="top-bar">
+        <button className="mobile-menu-btn" onClick={onMenuOpen} aria-label="Open menu">
+          <Menu size={20} />
+        </button>
+
         <select
           className="doc-type-select"
           value={documentType}
